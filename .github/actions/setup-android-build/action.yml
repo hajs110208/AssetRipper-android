@@ -1,0 +1,30 @@
+name: Set up the Android build
+description: Installs the .NET Android workload and builds the native libraries
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.0.x
+    - name: Select JDK
+      shell: bash
+      run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+    - name: Install workload
+      shell: bash
+      run: dotnet workload install android
+    - name: Install Android SDK packages
+      shell: bash
+      run: |
+        (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+          "platforms;android-37.0" "build-tools;37.0.0" platform-tools "ndk;27.2.12479018" > /dev/null
+        echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+    - name: Native library cache
+      id: native
+      uses: actions/cache@v5
+      with:
+        path: Source/AssetRipper.GUI.Android/native
+        key: native-${{ hashFiles('Source/AssetRipper.GUI.Android/build-native.sh') }}
+    - name: Build native libraries
+      if: steps.native.outputs.cache-hit != 'true'
+      shell: bash
+      run: Source/AssetRipper.GUI.Android/build-native.sh
