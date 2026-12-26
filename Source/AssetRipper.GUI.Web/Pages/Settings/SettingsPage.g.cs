@@ -27,6 +27,18 @@ partial class SettingsPage
 			case nameof(ImportSettings.TargetVersion):
 				Configuration.ImportSettings.TargetVersion = TryParseUnityVersion(value);
 				break;
+			case nameof(ImportSettings.UnityCnKey):
+				Configuration.ImportSettings.UnityCnKey = value;
+				break;
+			case nameof(ImportSettings.BundleSkipBytes):
+				Configuration.ImportSettings.BundleSkipBytes = value;
+				break;
+			case nameof(ImportSettings.BundleXorKey):
+				Configuration.ImportSettings.BundleXorKey = value;
+				break;
+			case nameof(ImportSettings.BundleXorLength):
+				Configuration.ImportSettings.BundleXorLength = value;
+				break;
 			case nameof(ProcessingSettings.BundledAssetsExportMode):
 				Configuration.ProcessingSettings.BundledAssetsExportMode = TryParseEnum<BundledAssetsExportMode>(value);
 				break;

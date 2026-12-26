@@ -1,4 +1,5 @@
-﻿using AssetRipper.IO.Files.BundleFiles.Archive;
+﻿using AssetRipper.IO.Files.BundleFiles;
+using AssetRipper.IO.Files.BundleFiles.Archive;
 using AssetRipper.IO.Files.BundleFiles.FileStream;
 using AssetRipper.IO.Files.BundleFiles.RawWeb.Raw;
 using AssetRipper.IO.Files.BundleFiles.RawWeb.Web;
@@ -28,7 +29,7 @@ public static class SchemeReader
 
 	public static FileBase LoadFile(string filePath, FileSystem fileSystem)
 	{
-		SmartStream stream = SmartStream.OpenReadMulti(filePath, fileSystem);
+		SmartStream stream = BundleDecryption.Current.Apply(SmartStream.OpenReadMulti(filePath, fileSystem));
 		return ReadFile(stream, MultiFileStream.GetFilePath(filePath), MultiFileStream.GetFileName(filePath));
 	}
 
@@ -58,7 +59,7 @@ public static class SchemeReader
 
 	public static bool IsReadableFile(string filePath, FileSystem fileSystem)
 	{
-		using SmartStream stream = SmartStream.OpenReadMulti(filePath, fileSystem);
+		using SmartStream stream = BundleDecryption.Current.Apply(SmartStream.OpenReadMulti(filePath, fileSystem));
 		foreach (IScheme scheme in schemes)
 		{
 			if (scheme.CanRead(stream))

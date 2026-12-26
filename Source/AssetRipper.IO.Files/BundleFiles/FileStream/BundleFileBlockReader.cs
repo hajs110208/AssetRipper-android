@@ -8,8 +8,9 @@ namespace AssetRipper.IO.Files.BundleFiles.FileStream;
 
 internal sealed class BundleFileBlockReader : IDisposable
 {
-	public BundleFileBlockReader(SmartStream stream, BlocksInfo blocksInfo)
+	public BundleFileBlockReader(SmartStream stream, BlocksInfo blocksInfo, UnityCnDecryptor? decryptor = null)
 	{
+		m_decryptor = decryptor;
 		m_stream = stream;
 		m_blocksInfo = blocksInfo;
 		m_dataOffset = stream.Position;
@@ -85,17 +86,25 @@ internal sealed class BundleFileBlockReader : IDisposable
 					m_cachedBlockIndex = blockIndex;
 					m_cachedBlockStream.Move(CreateTemporaryStream(block.UncompressedSize, out m_cachedBlockArray));
 					m_stream.Position = m_dataOffset + block.Offset;
+					Stream compressedStream = m_stream;
+					if (m_decryptor is not null && UnityCnDecryptor.IsEncrypted(block))
+					{
+						byte[] encryptedBytes = new byte[block.CompressedSize];
+						m_stream.ReadExactly(encryptedBytes);
+						m_decryptor.DecryptBlock(encryptedBytes, blockIndex);
+						compressedStream = new MemoryStream(encryptedBytes);
+					}
 					switch (compressType)
 					{
 						case CompressionType.Lzma:
-							LzmaCompression.DecompressLzmaStream(m_stream, block.CompressedSize, m_cachedBlockStream, block.UncompressedSize);
+							LzmaCompression.DecompressLzmaStream(compressedStream, block.CompressedSize, m_cachedBlockStream, block.UncompressedSize);
 							break;
 
 						case CompressionType.Lz4:
 						case CompressionType.Lz4HC:
 							uint uncompressedSize = block.UncompressedSize;
 							byte[] uncompressedBytes = new byte[uncompressedSize];
-							byte[] compressedBytes = new BinaryReader(m_stream).ReadBytes((int)block.CompressedSize);
+							byte[] compressedBytes = new BinaryReader(compressedStream).ReadBytes((int)block.CompressedSize);
 							int bytesWritten = LZ4Codec.Decode(compressedBytes, uncompressedBytes);
 							if (bytesWritten < 0)
 							{
@@ -113,9 +122,9 @@ internal sealed class BundleFileBlockReader : IDisposable
 							break;
 
 						default:
-							if (ZstdCompression.IsZstd(m_stream))
+							if (ZstdCompression.IsZstd(compressedStream))
 							{
-								ZstdCompression.DecompressStream(m_stream, block.CompressedSize, m_cachedBlockStream, block.UncompressedSize);
+								ZstdCompression.DecompressStream(compressedStream, block.CompressedSize, m_cachedBlockStream, block.UncompressedSize);
 							}
 							else
 							{
@@ -209,6 +218,7 @@ internal sealed class BundleFileBlockReader : IDisposable
 	private readonly SmartStream m_stream;
 	private readonly BlocksInfo m_blocksInfo = new();
 	private readonly long m_dataOffset;
+	private readonly UnityCnDecryptor? m_decryptor;
 
 	private readonly SmartStream m_cachedBlockStream = SmartStream.CreateNull();
 	private byte[]? m_cachedBlockArray;

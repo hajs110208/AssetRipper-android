@@ -85,6 +85,38 @@ public sealed partial class SettingsPage : DefaultPage
 
 						using (new Div(writer).End())
 						{
+							new H3(writer).Close(Localization.Decryption);
+							new P(writer).Close(Localization.DecryptionDescription);
+
+							using (new Div(writer).WithClass("row").End())
+							{
+								using (new Div(writer).WithClass("col-md").End())
+								{
+									WriteTextInput(writer, nameof(Configuration.ImportSettings.UnityCnKey), Configuration.ImportSettings.UnityCnKey, Localization.UnityCnKey, Localization.UnityCnKeyDescription, UnityCnKeyPattern);
+								}
+							}
+
+							using (new Div(writer).WithClass("row").End())
+							{
+								using (new Div(writer).WithClass("col-md").End())
+								{
+									WriteTextInput(writer, nameof(Configuration.ImportSettings.BundleSkipBytes), Configuration.ImportSettings.BundleSkipBytes, Localization.BundleSkipBytes, Localization.BundleSkipBytesDescription, CountPattern);
+								}
+								using (new Div(writer).WithClass("col-md").End())
+								{
+									WriteTextInput(writer, nameof(Configuration.ImportSettings.BundleXorKey), Configuration.ImportSettings.BundleXorKey, Localization.BundleXorKey, Localization.BundleXorKeyDescription, HexPattern);
+								}
+								using (new Div(writer).WithClass("col-md").End())
+								{
+									WriteTextInput(writer, nameof(Configuration.ImportSettings.BundleXorLength), Configuration.ImportSettings.BundleXorLength, Localization.BundleXorLength, Localization.BundleXorLengthDescription, CountPattern);
+								}
+							}
+						}
+
+						new Hr(writer).Close();
+
+						using (new Div(writer).End())
+						{
 							new H3(writer).Close(Localization.Experimental);
 
 							using (new Div(writer).WithClass("row").End())
@@ -225,6 +257,28 @@ public sealed partial class SettingsPage : DefaultPage
 			.WithName(nameof(Configuration.ImportSettings.TargetVersion))
 			.WithValue(Configuration.ImportSettings.TargetVersion.ToString())
 			.Close();
+	}
+
+	private const string UnityCnKeyPattern = @"\s*([ -~]{16}|(0[xX])?([0-9A-Fa-f]{2}\s*){16})\s*";
+	private const string HexPattern = @"\s*(0[xX])?([0-9A-Fa-f]{2}\s*)+";
+	private const string CountPattern = @"\s*([0-9]{1,18}|0[xX][0-9A-Fa-f]{1,15})\s*";
+
+	private static void WriteTextInput(TextWriter writer, string id, string? value, string label, string description, string pattern)
+	{
+		new Label(writer).WithClass("form-label").WithFor(id).Close(label);
+		new Input(writer)
+			.WithType("text")
+			.WithClass("form-control")
+			.WithId(id)
+			.WithName(id)
+			.WithValue((value ?? "").ToHtml())
+			.WithCustomAttribute("pattern", pattern)
+			.WithCustomAttribute("title", description.ToHtml())
+			.WithCustomAttribute("autocomplete", "off")
+			.WithCustomAttribute("autocapitalize", "off")
+			.WithCustomAttribute("spellcheck", "false")
+			.Close();
+		new P(writer).WithClass("form-text").Close(description);
 	}
 
 	private static void WriteCheckBox(TextWriter writer, string label, bool @checked, string id, bool disabled = false)

@@ -6,6 +6,7 @@ using AssetRipper.Export.UnityProjects.Scripts;
 using AssetRipper.Import.Configuration;
 using AssetRipper.Import.Logging;
 using AssetRipper.Import.Structure;
+using AssetRipper.IO.Files.BundleFiles;
 using AssetRipper.Processing;
 using AssetRipper.Processing.AnimatorControllers;
 using AssetRipper.Processing.Assemblies;
@@ -38,6 +39,7 @@ public class ExportHandler
 			Logger.Info(LogCategory.Import, $"Attempting to read files from {paths.Count} paths...");
 		}
 
+		BundleDecryption.Current = Settings.ImportSettings.GetBundleDecryption();
 		GameStructure gameStructure = GameStructure.Load(paths, fileSystem, Settings);
 		GameData gameData = GameData.FromGameStructure(gameStructure);
 		Logger.Info(LogCategory.Import, "Finished reading files");

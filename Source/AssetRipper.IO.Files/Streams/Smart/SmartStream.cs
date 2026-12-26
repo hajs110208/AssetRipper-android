@@ -29,6 +29,11 @@ public sealed partial class SmartStream : Stream
 		return new SmartStream(MultiFileStream.OpenRead(path, fileSystem));
 	}
 
+	/// <summary>
+	/// Create a <see cref="SmartStream"/> that owns <paramref name="stream"/>.
+	/// </summary>
+	internal static SmartStream Create(Stream stream) => new(stream);
+
 	public static SmartStream CreateTemp()
 	{
 		string tempFile = LocalFileSystem.Instance.File.CreateTemporary();
@@ -228,7 +233,7 @@ public sealed partial class SmartStream : Stream
 	{
 		null => SmartStreamType.Null,
 		MemoryStream => SmartStreamType.Memory,
-		FileStream or MultiFileStream => SmartStreamType.File,
+		FileStream or MultiFileStream or DecryptedStream => SmartStreamType.File,
 		_ => throw new InvalidOperationException(),
 	};
 

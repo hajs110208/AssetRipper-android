@@ -270,5 +270,15 @@
     "warning_this_directory_is_not_empty_all_content_will_be_deleted": "Warning: this directory is not empty. All content will be deleted.",
     "welcome": "Welcome",
     "width": "Width",
-    "yaml": "Yaml"
+    "yaml": "Yaml",
+    "bundle_skip_bytes": "Bytes to Skip",
+    "bundle_skip_bytes_description": "Size of the fake header in front of the bundle, e.g. 32 or 0x20.",
+    "bundle_xor_key": "XOR Key",
+    "bundle_xor_key_description": "Hexadecimal, e.g. A5 or 12 34 56. The key starts after the skipped bytes.",
+    "bundle_xor_length": "XOR Length",
+    "bundle_xor_length_description": "Number of bytes that are encrypted. Leave empty for the whole file.",
+    "decryption": "Decryption",
+    "decryption_description": "Leave these empty if the game is not encrypted. Files that are not encrypted still load normally.",
+    "unity_cn_key": "UnityCN Key",
+    "unity_cn_key_description": "16 characters or 32 hexadecimal digits."
 }

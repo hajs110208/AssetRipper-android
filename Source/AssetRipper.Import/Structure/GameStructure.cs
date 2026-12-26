@@ -7,6 +7,7 @@ using AssetRipper.Import.Structure.Assembly;
 using AssetRipper.Import.Structure.Assembly.Managers;
 using AssetRipper.Import.Structure.Platforms;
 using AssetRipper.IO.Files;
+using AssetRipper.IO.Files.Exceptions;
 using AssetRipper.IO.Files.ResourceFiles;
 
 namespace AssetRipper.Import.Structure;
@@ -83,6 +84,13 @@ public sealed class GameStructure : IDisposable
 			assetFactory,
 			FileSystem,
 			new GameInitializer(PlatformStructure, MixedStructure, FileSystem, defaultVersion, targetVersion));
+
+		List<FailedFile> encryptedFiles = FileCollection.FailedFiles.Where(f => f.StackTrace.Contains(nameof(BundleDecryptionException))).ToList();
+		if (encryptedFiles.Count > 0)
+		{
+			string reason = encryptedFiles[0].StackTrace.Split('\n')[0].Trim();
+			Logger.Warning(LogCategory.Import, $"{encryptedFiles.Count} files could not be decrypted. {reason}");
+		}
 	}
 
 	[MemberNotNull(nameof(AssemblyManager))]

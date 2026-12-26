@@ -23,10 +23,16 @@ public sealed class FileStreamBundleFile : FileContainer
 		Read(stream);
 	}
 
+	/// <summary>
+	/// Not null if the bundle being read is encrypted.
+	/// </summary>
+	private UnityCnDecryptor? decryptor;
+
 	public override void Read(SmartStream stream)
 	{
 		long basePosition = stream.Position;
 		Header.Read(stream);
+		decryptor = UnityCnDecryptor.Read(stream, Header, BundleDecryption.Current.UnityCnKey, NameFixed);
 		long headerSize = stream.Position - basePosition;
 		ReadFileStreamMetadata(stream, basePosition);//ReadBlocksInfoAndDirectory
 		ReadFileStreamData(stream, basePosition, headerSize);//ReadBlocks and ReadFiles
@@ -41,9 +47,12 @@ public sealed class FileStreamBundleFile : FileContainer
 		WriteFileStreamData(stream, basePosition, headerSize);
 	}
 
+	private bool IsReadAligned => Header.Version >= BundleVersion.BF_LargeFilesSupport
+		|| decryptor is not null && UnityCnDecryptor.IsAligned(Header);
+
 	private void ReadFileStreamMetadata(Stream stream, long basePosition)
 	{
-		if (Header.Version >= BundleVersion.BF_LargeFilesSupport)
+		if (IsReadAligned)
 		{
 			stream.Align(16);
 		}
@@ -139,17 +148,17 @@ public sealed class FileStreamBundleFile : FileContainer
 		if (Header.Flags.GetBlocksInfoAtTheEnd())
 		{
 			stream.Position = basePosition + headerSize;
-			if (Header.Version >= BundleVersion.BF_LargeFilesSupport)
+			if (IsReadAligned)
 			{
 				stream.Align(16);
 			}
 		}
-		if (Header.Flags.GetBlockInfoNeedPaddingAtStart())
+		if (Header.Flags.GetBlockInfoNeedPaddingAtStart() && (decryptor is null || UnityCnDecryptor.IsPaddingFlagValid(Header)))
 		{
 			stream.Align(16);
 		}
 
-		using BundleFileBlockReader blockReader = new BundleFileBlockReader(stream, BlocksInfo);
+		using BundleFileBlockReader blockReader = new BundleFileBlockReader(stream, BlocksInfo, decryptor);
 		foreach (FileStreamNode entry in DirectoryInfo.Nodes)
 		{
 			try
