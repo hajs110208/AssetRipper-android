@@ -34,8 +34,6 @@ jobs:
   smoke:
     name: Emulator test
     if: github.event_name == 'workflow_dispatch' && inputs.emulator_test
-    # Only when the workflow is started manually. Releases do not wait for it.
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -91,7 +89,7 @@ jobs:
 
   release:
     name: Release
-    needs: test
+    needs: [test, smoke]
     # The emulator test is optional, but a release is not made if it was run and failed.
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
