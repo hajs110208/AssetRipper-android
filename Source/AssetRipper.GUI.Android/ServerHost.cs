@@ -76,6 +76,7 @@ internal static class ServerHost
 				address.TrySetResult(url);
 			};
 			Logger.Add(new StatusLogger());
+			WarnIfPointersAreTagged();
 
 #if SMOKE_TEST
 			System.Runtime.InteropServices.NativeLibrary.Load("capstone", typeof(Gee.External.Capstone.CapstoneDisassembler).Assembly, null);
@@ -90,6 +91,19 @@ internal static class ServerHost
 			global::Android.Util.Log.Error("AssetRipper", ex.ToString());
 			address.TrySetException(ex);
 		}
+	}
+
+	/// <summary>
+	/// Pointer tagging is disabled in the manifest, because it breaks the texture libraries.
+	/// </summary>
+	private static void WarnIfPointersAreTagged()
+	{
+		nint pointer = System.Runtime.InteropServices.Marshal.AllocHGlobal(16);
+		if (pointer < 0)
+		{
+			global::Android.Util.Log.Warn("AssetRipper", "Native pointers are tagged. Textures cannot be converted.");
+		}
+		System.Runtime.InteropServices.Marshal.FreeHGlobal(pointer);
 	}
 
 	private sealed class StatusLogger : ILogger
