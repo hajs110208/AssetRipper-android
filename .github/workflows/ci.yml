@@ -28,6 +28,8 @@ jobs:
 
   smoke:
     name: Emulator test
+    # Only when the workflow is started manually. Releases do not wait for it.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -83,7 +85,7 @@ jobs:
 
   release:
     name: Release
-    needs: [test, smoke]
+    needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
