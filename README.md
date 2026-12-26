@@ -58,7 +58,7 @@ scripts/build-apk.sh 1.0.0 dist
 
 ### 서명 키
 
-서명 키가 없으면 빌드할 때마다 임시 키로 서명되어 **기존 앱 위에 업데이트로 설치할 수 없습니다.** 키를 한 번 만들어 저장소의 Actions secrets에 등록하세요. 키를 잃어버리면 업데이트를 배포할 수 없으므로 따로 백업해야 합니다.
+릴리즈하려면 서명 키를 저장소의 **Settings → Secrets and variables → Actions**에 등록해야 합니다. 등록하지 않으면 릴리즈 작업이 중단됩니다. 이미 키가 있으면 `keytool` 단계는 건너뜁니다. 키를 잃어버리면 기존 앱에 업데이트를 배포할 수 없으므로 따로 백업하세요.
 
 ```bash
 keytool -genkeypair -v -keystore release.keystore -alias assetripper -keyalg RSA -keysize 4096 -validity 10000
@@ -69,7 +69,7 @@ base64 -w0 release.keystore
 | --- | --- |
 | `ANDROID_KEYSTORE_BASE64` | 위 `base64` 명령의 출력 |
 | `ANDROID_KEYSTORE_PASSWORD` | 키 저장소 비밀번호 |
-| `ANDROID_KEY_ALIAS` | `assetripper` |
+| `ANDROID_KEY_ALIAS` | 키 별칭(위 예시에서는 `assetripper`) |
 | `ANDROID_KEY_PASSWORD` | 키 비밀번호(저장소 비밀번호와 같으면 생략) |
 
 ## 라이선스

@@ -90,6 +90,28 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check signing key
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The secret $name is not set. Add it in Settings > Secrets and variables > Actions, then re-run this job."
+              exit 1
+            fi
+          done
+          keystore="$RUNNER_TEMP/check.keystore"
+          trap 'rm -f "$keystore"' EXIT
+          if ! base64 -d <<< "$ANDROID_KEYSTORE_BASE64" > "$keystore"; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not valid base64."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$keystore" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" > /dev/null; then
+            echo "::error::The keystore could not be opened. Check the password and the alias."
+            exit 1
+          fi
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
