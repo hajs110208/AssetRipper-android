@@ -31,7 +31,8 @@ public class ConsoleLogger : ILogger
 
 	public void Log(LogType type, LogCategory category, string message)
 	{
-		if (type == LogType.Info)
+		// Console colors are not supported on Android.
+		if (type == LogType.Info || OperatingSystem.IsAndroid())
 		{
 			if (category == LogCategory.None)
 			{
