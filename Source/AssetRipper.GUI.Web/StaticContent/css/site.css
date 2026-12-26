@@ -38,3 +38,16 @@ footer {
 .dropdown-description.disabled {
 	display: none; /* Hide disabled elements */
 }
+
+/* Keep the whole menu reachable on phones. */
+@media (max-width: 480px) {
+	header > .btn-group {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	header .dropdown-toggle {
+		padding-left: 0.4rem;
+		padding-right: 0.4rem;
+	}
+}

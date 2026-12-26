@@ -25,6 +25,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using SwaggerThemes;
 using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace AssetRipper.GUI.Web;
 
@@ -91,6 +93,7 @@ public static class WebApplicationLauncher
 
 		WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions()
 		{
+			ContentRootPath = OperatingSystem.IsAndroid() ? LocalFileSystem.ExecutingDirectory : null,
 #if DEBUG
 			EnvironmentName = Environments.Development,
 #else
@@ -135,6 +138,18 @@ public static class WebApplicationLauncher
 			return foreignOrigin || crossSite ? Results.StatusCode(StatusCodes.Status403Forbidden).ExecuteAsync(context) : next(context);
 		});
 
+		if (HostIntegration.AccessToken is { Length: > 0 } accessToken)
+		{
+			byte[] expected = Encoding.UTF8.GetBytes(accessToken);
+			app.Use((context, next) =>
+			{
+				byte[] actual = Encoding.UTF8.GetBytes(context.Request.Cookies[HostIntegration.AccessTokenCookie] ?? "");
+				return CryptographicOperations.FixedTimeEquals(expected, actual)
+					? next(context)
+					: Results.StatusCode(StatusCodes.Status403Forbidden).ExecuteAsync(context);
+			});
+		}
+
 #if !DEBUG
 		app.UseMiddleware<ErrorHandlingMiddleware>();
 #endif
@@ -146,7 +161,7 @@ public static class WebApplicationLauncher
 				string? address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()?.Addresses.FirstOrDefault();
 				if (address is not null)
 				{
-					OpenUrl(address);
+					(HostIntegration.AddressReady ?? OpenUrl).Invoke(address);
 				}
 			});
 		}

@@ -1,19 +1,18 @@
-﻿using AssetRipper.NativeDialogs;
-using AssetRipper.Web.Extensions;
+﻿using AssetRipper.Web.Extensions;
 using Microsoft.AspNetCore.Http;
 
 namespace AssetRipper.GUI.Web;
 
 internal static class Dialogs
 {
-	public static bool Supported => NativeDialog.Supported;
+	public static bool Supported => HostIntegration.Dialogs.Supported;
 
 	public static class OpenFiles
 	{
 		public static async Task HandleGetRequest(HttpContext context)
 		{
 			context.Response.DisableCaching();
-			string[] paths = await OpenFileDialog.OpenFiles() ?? [];
+			string[] paths = await HostIntegration.Dialogs.OpenFiles() ?? [];
 			await Results.Json(paths, AppJsonSerializerContext.Default.StringArray).ExecuteAsync(context);
 		}
 	}
@@ -23,7 +22,7 @@ internal static class Dialogs
 		public static async Task HandleGetRequest(HttpContext context)
 		{
 			context.Response.DisableCaching();
-			string[] paths = await OpenFolderDialog.OpenFolders() ?? [];
+			string[] paths = await HostIntegration.Dialogs.OpenFolders() ?? [];
 			await Results.Json(paths, AppJsonSerializerContext.Default.StringArray).ExecuteAsync(context);
 		}
 	}
@@ -33,7 +32,7 @@ internal static class Dialogs
 		public static async Task HandleGetRequest(HttpContext context)
 		{
 			context.Response.DisableCaching();
-			string path = await OpenFileDialog.OpenFile() ?? "";
+			string path = await HostIntegration.Dialogs.OpenFile() ?? "";
 			await Results.Json(path, AppJsonSerializerContext.Default.String).ExecuteAsync(context);
 		}
 	}
@@ -43,7 +42,7 @@ internal static class Dialogs
 		public static async Task HandleGetRequest(HttpContext context)
 		{
 			context.Response.DisableCaching();
-			string path = await OpenFolderDialog.OpenFolder() ?? "";
+			string path = await HostIntegration.Dialogs.OpenFolder() ?? "";
 			await Results.Json(path, AppJsonSerializerContext.Default.String).ExecuteAsync(context);
 		}
 	}
@@ -53,7 +52,7 @@ internal static class Dialogs
 		public static async Task HandleGetRequest(HttpContext context)
 		{
 			context.Response.DisableCaching();
-			string path = await SaveFileDialog.SaveFile() ?? "";
+			string path = await HostIntegration.Dialogs.SaveFile() ?? "";
 			await Results.Json(path, AppJsonSerializerContext.Default.String).ExecuteAsync(context);
 		}
 	}

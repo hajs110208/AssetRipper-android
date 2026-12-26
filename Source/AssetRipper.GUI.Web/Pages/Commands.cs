@@ -1,5 +1,4 @@
-﻿using AssetRipper.NativeDialogs;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
 
@@ -42,9 +41,9 @@ public static class Commands
 			{
 				paths = values;
 			}
-			else if (NativeDialog.Supported)
+			else if (HostIntegration.Dialogs.Supported)
 			{
-				paths = await OpenFileDialog.OpenFiles();
+				paths = await HostIntegration.Dialogs.OpenFiles();
 			}
 			else
 			{
@@ -70,9 +69,9 @@ public static class Commands
 			{
 				paths = values;
 			}
-			else if (NativeDialog.Supported)
+			else if (HostIntegration.Dialogs.Supported)
 			{
-				paths = await OpenFolderDialog.OpenFolders();
+				paths = await HostIntegration.Dialogs.OpenFolders();
 			}
 			else
 			{
@@ -162,7 +161,15 @@ public static class Commands
 
 	public static async Task HandleCommand<T>(HttpContext context) where T : ICommand
 	{
-		string? redirectionTarget = await T.Execute(context.Request);
-		context.Response.Redirect(redirectionTarget ?? RootPath);
+		HostIntegration.CommandStarted();
+		try
+		{
+			string? redirectionTarget = await T.Execute(context.Request);
+			context.Response.Redirect(redirectionTarget ?? RootPath);
+		}
+		finally
+		{
+			HostIntegration.CommandFinished();
+		}
 	}
 }

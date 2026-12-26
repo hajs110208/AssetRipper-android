@@ -5,7 +5,6 @@ using AssetRipper.Export.UnityProjects;
 using AssetRipper.Import.Logging;
 using AssetRipper.Import.Structure.Assembly.Managers;
 using AssetRipper.IO.Files;
-using AssetRipper.NativeDialogs;
 using AssetRipper.Processing;
 
 namespace AssetRipper.GUI.Web;
@@ -118,6 +117,11 @@ public static class GameFileLoader
 			Logger.Error(LogCategory.Export, $"Export path '{path}' is a system directory");
 			return false;
 		}
+		if (HostIntegration.IsProtectedDirectory?.Invoke(path) ?? false)
+		{
+			Logger.Error(LogCategory.Export, $"Export path '{path}' is protected");
+			return false;
+		}
 		return true;
 	}
 
@@ -132,12 +136,7 @@ public static class GameFileLoader
 		{
 			return true;
 		}
-		ConfirmationDialog.Options options = new()
-		{
-			Message = Localization.ExportDirectoryDeleteUserConfirmation,
-			Type = ConfirmationDialog.Type.YesNo,
-		};
-		bool? result = await ConfirmationDialog.Confirm(options);
+		bool? result = await HostIntegration.Dialogs.Confirm(Localization.ExportDirectoryDeleteUserConfirmation);
 		return result ?? false;
 	}
 }

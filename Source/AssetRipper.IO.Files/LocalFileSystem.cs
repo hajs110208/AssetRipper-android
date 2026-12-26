@@ -17,7 +17,10 @@ public partial class LocalFileSystem : FileSystem
 		public override void Delete(string path) => System.IO.Directory.Delete(path, true);
 	}
 
-	public static string ExecutingDirectory => AppContext.BaseDirectory;
+	/// <summary>
+	/// The directory for settings, logs, and temporary files. Defaults to the application directory.
+	/// </summary>
+	public static string ExecutingDirectory { get; set; } = AppContext.BaseDirectory;
 
 	private string LocalTemporaryDirectory => Path.Join(ExecutingDirectory, "temp", GetRandomString()[0..4]);
 

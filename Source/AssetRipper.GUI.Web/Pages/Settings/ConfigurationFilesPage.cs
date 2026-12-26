@@ -1,5 +1,4 @@
 ﻿using AssetRipper.Configuration;
-using AssetRipper.NativeDialogs;
 using AssetRipper.SourceGenerated.Extensions;
 using Microsoft.AspNetCore.Http;
 
@@ -30,7 +29,7 @@ public sealed partial class ConfigurationFilesPage : DefaultPage
 
 		if (!context.Request.Form.TryGetString("Content", out string? content))
 		{
-			string? path = await OpenFileDialog.OpenFile();
+			string? path = await HostIntegration.Dialogs.OpenFile();
 			if (!string.IsNullOrEmpty(path))
 			{
 				content = File.ReadAllText(path);
@@ -72,7 +71,7 @@ public sealed partial class ConfigurationFilesPage : DefaultPage
 		}
 		else
 		{
-			string[]? paths = await OpenFileDialog.OpenFiles();
+			string[]? paths = await HostIntegration.Dialogs.OpenFiles();
 			if (paths is { Length: > 0 })
 			{
 				DataSet set = GameFileLoader.Settings.ListData.GetOrAdd(key);
@@ -114,7 +113,7 @@ public sealed partial class ConfigurationFilesPage : DefaultPage
 
 		if (!context.Request.Form.TryGetString("Content", out string? content))
 		{
-			string? path = await OpenFileDialog.OpenFile();
+			string? path = await HostIntegration.Dialogs.OpenFile();
 			if (!string.IsNullOrEmpty(path))
 			{
 				content = File.ReadAllText(path);

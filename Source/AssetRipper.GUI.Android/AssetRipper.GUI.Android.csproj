@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net11.0-android</TargetFramework>
+		<OutputType>Exe</OutputType>
+		<SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+		<!-- Set AndroidRids instead of RuntimeIdentifiers on the command line, because the latter also affects the libraries. -->
+		<AndroidRids Condition="'$(AndroidRids)' == ''">android-arm64;android-x64</AndroidRids>
+		<RuntimeIdentifiers>$(AndroidRids)</RuntimeIdentifiers>
+		<UseMonoRuntime>false</UseMonoRuntime>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<!-- Java callable wrappers are not covered by the AOT analyzers enabled in Directory.Build.props. -->
+		<IsAotCompatible>false</IsAotCompatible>
+		<OutputPath>..\0Bins\AssetRipper.GUI.Android\$(Configuration)\</OutputPath>
+		<IntermediateOutputPath>..\0Bins\obj\AssetRipper.GUI.Android\$(Configuration)\</IntermediateOutputPath>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<ApplicationId>io.github.hajs110208.assetripper</ApplicationId>
+		<ApplicationTitle>AssetRipper</ApplicationTitle>
+		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>0.0.0-dev</ApplicationDisplayVersion>
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+		<InvariantGlobalization>true</InvariantGlobalization>
+	</PropertyGroup>
+
+	<!-- Used by the CI emulator test: pins the access token so that the server can be driven from outside the app. -->
+	<PropertyGroup Condition="'$(SmokeTest)' == 'true'">
+		<DefineConstants>$(DefineConstants);SMOKE_TEST</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\AssetRipper.GUI.Web\AssetRipper.GUI.Web.csproj" />
+	</ItemGroup>
+
+	<!--
+		There is no ASP.NET Core runtime pack for Android. The assemblies in the musl pack are managed code
+		without native dependencies, so they are used instead.
+	-->
+	<PropertyGroup>
+		<_AspNetCoreRuntimePack>Microsoft.AspNetCore.App.Runtime.linux-musl-arm64;Microsoft.AspNetCore.App.Runtime.linux-musl-x64</_AspNetCoreRuntimePack>
+		<_AspNetCoreRuntimePack Condition="'$(RuntimeIdentifier)' == 'android-arm64'">Microsoft.AspNetCore.App.Runtime.linux-musl-arm64</_AspNetCoreRuntimePack>
+		<_AspNetCoreRuntimePack Condition="'$(RuntimeIdentifier)' == 'android-x64'">Microsoft.AspNetCore.App.Runtime.linux-musl-x64</_AspNetCoreRuntimePack>
+	</PropertyGroup>
+	<Target Name="UseLinuxAspNetCoreRuntimePack" BeforeTargets="ProcessFrameworkReferences">
+		<ItemGroup>
+			<KnownFrameworkReference Condition="'%(Identity)' == 'Microsoft.AspNetCore.App' And '%(TargetFramework)' == 'net11.0'">
+				<RuntimePackNamePatterns>$(_AspNetCoreRuntimePack)</RuntimePackNamePatterns>
+				<RuntimePackRuntimeIdentifiers>android-arm64;android-x64</RuntimePackRuntimeIdentifiers>
+				<RuntimePackExcludedRuntimeIdentifiers></RuntimePackExcludedRuntimeIdentifiers>
+			</KnownFrameworkReference>
+		</ItemGroup>
+	</Target>
+
+	<!-- The package only contains glibc binaries, which would be selected through the RID graph.
+	     The libraries created by build-native.sh are included by default, with the ABI taken from the directory name. -->
+	<ItemGroup>
+		<PackageReference Include="AssetRipper.Gee.External.Capstone" Version="2.3.2" ExcludeAssets="native" />
+	</ItemGroup>
+	<Target Name="CheckNativeLibraries" BeforeTargets="PrepareForBuild">
+		<Error Condition="!Exists('native\arm64-v8a\libcapstone.so') Or !Exists('native\x86_64\libcapstone.so')" Text="Native libraries are missing. Run Source/AssetRipper.GUI.Android/build-native.sh first." />
+	</Target>
+
+</Project>

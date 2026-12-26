@@ -1,6 +1,5 @@
 <Solution>
   <Folder Name="/Solution Items/">
-    <File Path=".github/CONTRIBUTING.md" />
     <File Path=".gitignore" />
     <File Path="BUILDING.md" />
     <File Path="LICENSE.md" />
@@ -8,13 +7,6 @@
     <File Path="Source/.editorconfig" />
     <File Path="Source/Directory.Build.props" />
     <File Path="Source/generate.bat" />
-  </Folder>
-  <Folder Name="/Solution Items/IssueTemplates/">
-    <File Path=".github/ISSUE_TEMPLATE/bug_report.yaml" />
-    <File Path=".github/ISSUE_TEMPLATE/config.yaml" />
-    <File Path=".github/ISSUE_TEMPLATE/enhancement.yaml" />
-    <File Path=".github/ISSUE_TEMPLATE/other.yaml" />
-    <File Path=".github/ISSUE_TEMPLATE/question.yaml" />
   </Folder>
   <Folder Name="/Solution Items/Licenses/">
     <File Path="Source/Licenses/AsmResolver.md" />
@@ -39,16 +31,6 @@
     <File Path="Localizations/en_US.json" />
     <File Path="Localizations/LICENSE" />
     <File Path="Localizations/README.md" />
-  </Folder>
-  <Folder Name="/Solution Items/Workflows/">
-    <File Path=".github/dependabot.yml" />
-    <File Path=".github/workflows/analysis.yml" />
-    <File Path=".github/workflows/cla.yml" />
-    <File Path=".github/workflows/github-pages.yml" />
-    <File Path=".github/workflows/greetings.yml" />
-    <File Path=".github/workflows/milestone-merged.yml" />
-    <File Path=".github/workflows/publish.yml" />
-    <File Path=".github/workflows/test.yml" />
   </Folder>
   <Project Path="Source/AssetRipper.AssemblyDumper.Downloader/AssetRipper.AssemblyDumper.Downloader.csproj" />
   <Project Path="Source/AssetRipper.AssemblyDumper.NativeEnumExtractor/AssetRipper.AssemblyDumper.NativeEnumExtractor.csproj" />
