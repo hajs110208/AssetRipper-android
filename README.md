@@ -50,6 +50,8 @@ scripts/build-apk.sh 1.0.0 dist
 
 `main`에 푸시하면 GitHub Actions가 테스트를 실행하고, [semantic-release](https://semantic-release.gitbook.io/)가 [Conventional Commits](https://www.conventionalcommits.org/) 메시지로 버전을 정해 APK를 릴리즈합니다.
 
+에뮬레이터 테스트는 기본으로 실행하지 않습니다. 실행하려면 **Actions → CI → Run workflow**에서 **Run the emulator test**를 켭니다. 이 테스트가 실패하면 릴리즈하지 않습니다.
+
 | 커밋 | 버전 |
 | --- | --- |
 | `fix: ...` | 1.0.0 → 1.0.1 |

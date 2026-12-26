@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      emulator_test:
+        description: Run the emulator test
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,6 +33,7 @@ jobs:
 
   smoke:
     name: Emulator test
+    if: github.event_name == 'workflow_dispatch' && inputs.emulator_test
     # Only when the workflow is started manually. Releases do not wait for it.
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -86,7 +92,10 @@ jobs:
   release:
     name: Release
     needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # The emulator test is optional, but a release is not made if it was run and failed.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      && needs.test.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.smoke.result)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
